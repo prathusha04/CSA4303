@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Grand Stay Hotel</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:Arial;
+background:#f5f3ef;
+color:#292929;
+}
+
+header{
+background:#102b3f;
+color:white;
+padding:25px 7%;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+header h1{
+color:#d6b36a;
+letter-spacing:2px;
+}
+
+nav{
+background:#193e54;
+padding:15px;
+text-align:center;
+}
+
+nav button{
+background:transparent;
+color:white;
+border:0;
+padding:12px 18px;
+cursor:pointer;
+font-size:15px;
+}
+
+nav button:hover{
+color:#e5bd70;
+}
+
+.hero{
+height:300px;
+background:linear-gradient(90deg,#102b3f,#31566b);
+color:white;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+}
+
+.hero h1{
+font-size:42px;
+color:#e5bd70;
+}
+
+.container{
+max-width:1050px;
+margin:30px auto;
+padding:25px;
+background:white;
+border-radius:10px;
+box-shadow:0 3px 12px #ddd;
+}
+
+.page{display:none}
+.active{display:block}
+
+.room-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+}
+
+.room{
+border:1px solid #ddd;
+border-radius:10px;
+overflow:hidden;
+}
+
+.room .top{
+background:#193e54;
+color:white;
+padding:35px 15px;
+text-align:center;
+font-size:35px;
+}
+
+.room .details{
+padding:18px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin:8px 0 15px;
+border:1px solid #ccc;
+border-radius:5px;
+}
+
+.btn{
+background:#b38a3e;
+color:white;
+border:0;
+padding:12px 20px;
+border-radius:5px;
+cursor:pointer;
+}
+
+.btn:hover{background:#8d692c}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:12px;
+text-align:left;
+}
+
+th{
+background:#193e54;
+color:white;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+}
+
+.stat{
+background:#193e54;
+color:white;
+padding:20px;
+border-radius:8px;
+text-align:center;
+}
+
+@media(max-width:700px){
+.room-grid,.stats{grid-template-columns:1fr}
+header{flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>GRAND STAY</h1>
+<p>Luxury • Comfort • Hospitality</p>
+</header>
+
+<nav>
+<button onclick="show('home')">Home</button>
+<button onclick="show('rooms')">Our Rooms</button>
+<button onclick="show('booking')">Book Room</button>
+<button onclick="show('mybookings')">My Reservations</button>
+<button onclick="show('admin')">Admin</button>
+</nav>
+
+<section id="home" class="page active">
+
+<div class="hero">
+<h1>Experience Luxury Living</h1>
+<p>Your perfect destination for comfort and relaxation.</p>
+<button class="btn" onclick="show('rooms')">Explore Rooms</button>
+</div>
+
+<div class="container">
+<h2>Welcome to Grand Stay</h2>
+<p>Enjoy premium accommodation, excellent hospitality and comfortable rooms at affordable prices.</p>
+</div>
+
+</section>
+
+<section id="rooms" class="page">
+
+<div class="container">
+
+<h2>Our Room Collection</h2>
+
+<div class="room-grid" id="roomList"></div>
+
+</div>
+
+</section>
+
+<section id="booking" class="page">
+
+<div class="container">
+
+<h2>Reserve Your Room</h2>
+
+<label>Customer Name</label>
+<input id="name" placeholder="Enter your name">
+
+<label>Email</label>
+<input id="email" type="email" placeholder="Enter email">
+
+<label>Phone Number</label>
+<input id="phone" placeholder="Enter phone number">
+
+<label>Select Room</label>
+<select id="room"></select>
+
+<label>Check-in Date</label>
+<input type="date" id="checkin">
+
+<label>Check-out Date</label>
+<input type="date" id="checkout">
+
+<label>Number of Guests</label>
+<input type="number" id="guests" min="1" value="1">
+
+<button class="btn" onclick="bookRoom()">Confirm Reservation</button>
+
+</div>
+
+</section>
+
+<section id="mybookings" class="page">
+
+<div class="container">
+
+<h2>My Reservations</h2>
+
+<input id="findEmail" type="email" placeholder="Enter registered booking email">
+
+<button class="btn" onclick="viewBookings()">Find Reservations</button>
+
+<div id="bookingList"></div>
+
+</div>
+
+</section>
+
+<section id="admin" class="page">
+
+<div class="container">
+
+<h2>Hotel Administration</h2>
+
+<p>Demo Password: hotel123</p>
+
+<input id="adminPass" type="password" placeholder="Enter Admin Password">
+
+<button class="btn" onclick="adminLogin()">Login</button>
+
+<div id="adminArea" style="display:none">
+
+<div class="stats">
+
+<div class="stat">
+<h3>Total Rooms</h3>
+<h2 id="totalRooms">0</h2>
+</div>
+
+<div class="stat">
+<h3>Reservations</h3>
+<h2 id="totalBookings">0</h2>
+</div>
+
+<div class="stat">
+<h3>Revenue</h3>
+<h2 id="revenue">₹0</h2>
+</div>
+
+</div>
+
+<h3>Add New Room</h3>
+
+<input id="newRoom" placeholder="Room Name">
+
+<input id="newPrice" type="number" placeholder="Price Per Night">
+
+<input id="newCount" type="number" placeholder="Number of Rooms">
+
+<button class="btn" onclick="addRoom()">Add Room</button>
+
+<h3>Manage Reservations</h3>
+
+<div id="adminBookings"></div>
+
+</div>
+</div>
+
+</section>
+
+<script>
+
+let rooms=JSON.parse(localStorage.getItem("hotelRooms"))||[
+{id:1,name:"Deluxe Room",price:2500,count:5,icon:"🛏️"},
+{id:2,name:"Luxury Suite",price:4500,count:3,icon:"🏨"},
+{id:3,name:"Family Room",price:3500,count:4,icon:"👨‍👩‍👧‍👦"}
+];
+
+let bookings=JSON.parse(localStorage.getItem("hotelBookings"))||[];
+
+function save(){
+localStorage.setItem("hotelRooms",JSON.stringify(rooms));
+localStorage.setItem("hotelBookings",JSON.stringify(bookings));
+}
+
+function show(id){
+
+document.querySelectorAll(".page").forEach(p=>{
+p.classList.remove("active");
+});
+
+document.getElementById(id).classList.add("active");
+
+displayRooms();
+updateRoomOptions();
+
+}
+
+function displayRooms(){
+
+let box=document.getElementById("roomList");
+
+box.innerHTML="";
+
+rooms.forEach(r=>{
+
+box.innerHTML+=`
+
+<div class="room">
+
+<div class="top">${r.icon||"🏨"}</div>
+
+<div class="details">
+
+<h3>${r.name}</h3>
+
+<p>Comfortable and premium accommodation.</p>
+
+<h3>₹${r.price} / Night</h3>
+
+<p>Total Rooms: ${r.count}</p>
+
+<button class="btn" onclick="selectRoom(${r.id})">
+Reserve Now
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+function updateRoomOptions(){
+
+let box=document.getElementById("room");
+
+box.innerHTML="";
+
+rooms.forEach(r=>{
+
+box.innerHTML+=`
+<option value="${r.id}">${r.name} - ₹${r.price}</option>
+`;
+
+});
+
+}
+
+function selectRoom(id){
+
+show("booking");
+
+document.getElementById("room").value=id;
+
+}
+
+function bookRoom(){
+
+let name=document.getElementById("name").value.trim();
+
+let email=document.getElementById("email").value.trim();
+
+let phone=document.getElementById("phone").value.trim();
+
+let id=Number(document.getElementById("room").value);
+
+let start=document.getElementById("checkin").value;
+
+let end=document.getElementById("checkout").value;
+
+let guests=Number(document.getElementById("guests").value);
+
+let room=rooms.find(r=>r.id===id);
+
+if(!name||!email||!phone||!start||!end||!room){
+alert("Please fill all details");
+return;
+}
+
+let checkIn=new Date(start+"T00:00:00");
+
+let checkOut=new Date(end+"T00:00:00");
+
+let today=new Date();
+
+today.setHours(0,0,0,0);
+
+if(checkIn<today||checkOut<=checkIn){
+alert("Please select valid future dates");
+return;
+}
+
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+alert("Enter valid email");
+return;
+}
+
+if(!/^\d{10}$/.test(phone)){
+alert("Enter a valid 10-digit phone number");
+return;
+}
+
+if(guests<1){
+alert("Enter valid guest count");
+return;
+}
+
+let nights=Math.round((checkOut-checkIn)/(1000*60*60*24));
+
+let conflict=bookings.filter(b=>
+b.roomId===id&&b.status==="Confirmed"&&
+new Date(b.checkin+"T00:00:00")<checkOut&&
+new Date(b.checkout+"T00:00:00")>checkIn
+).length;
+
+if(conflict>=room.count){
+alert("No rooms available for these dates");
+return;
+}
+
+let booking={
+id:"GS"+Date.now(),
+name,email,phone,
+roomId:id,
+room:room.name,
+checkin:start,
+checkout:end,
+guests,
+total:room.price*nights,
+status:"Confirmed"
+};
+
+bookings.push(booking);
+
+save();
+
+alert("Reservation successful!\nBooking ID: "+booking.id);
+
+show("mybookings");
+
+document.getElementById("findEmail").value=email;
+
+viewBookings();
+
+}
+
+function viewBookings(){
+
+let email=document.getElementById("findEmail").value.trim().toLowerCase();
+
+let list=bookings.filter(b=>b.email.toLowerCase()===email);
+
+let box=document.getElementById("bookingList");
+
+box.innerHTML="";
+
+if(list.length===0){
+box.innerHTML="<p>No reservations found.</p>";
+return;
+}
+
+list.forEach(b=>{
+
+box.innerHTML+=`
+
+<div class="container">
+
+<h3>${b.room}</h3>
+
+<p>Booking ID: ${b.id}</p>
+
+<p>Customer: ${b.name}</p>
+
+<p>Check-in: ${b.checkin}</p>
+
+<p>Check-out: ${b.checkout}</p>
+
+<p>Total Amount: ₹${b.total}</p>
+
+<p>Status: ${b.status}</p>
+
+${b.status==="Confirmed"?
+`<button class="btn" onclick="cancelBooking('${b.id}')">Cancel Reservation</button>`:""}
+
+</div>
+
+`;
+
+});
+
+}
+
+function cancelBooking(id){
+
+if(!confirm("Cancel this reservation?"))return;
+
+let b=bookings.find(x=>x.id===id);
+
+b.status="Cancelled";
+
+save();
+
+alert("Reservation cancelled");
+
+viewBookings();
+
+}
+
+function adminLogin(){
+
+if(document.getElementById("adminPass").value!=="hotel123"){
+alert("Incorrect password");
+return;
+}
+
+document.getElementById("adminArea").style.display="block";
+
+adminView();
+
+}
+
+function addRoom(){
+
+let name=document.getElementById("newRoom").value.trim();
+
+let price=Number(document.getElementById("newPrice").value);
+
+let count=Number(document.getElementById("newCount").value);
+
+if(!name||price<=0||count<1){
+alert("Enter valid room details");
+return;
+}
+
+rooms.push({
+id:Date.now(),
+name,price,count,
+icon:"🏨"
+});
+
+save();
+
+alert("New room added");
+
+adminView();
+
+}
+
+function adminView(){
+
+document.getElementById("totalRooms").innerText=
+rooms.reduce((s,r)=>s+r.count,0);
+
+document.getElementById("totalBookings").innerText=bookings.length;
+
+document.getElementById("revenue").innerText="₹"+
+bookings.filter(b=>b.status==="Confirmed").reduce((s,b)=>s+b.total,0);
+
+let box=document.getElementById("adminBookings");
+
+box.innerHTML="";
+
+bookings.forEach(b=>{
+
+box.innerHTML+=`
+
+<div class="container">
+
+<p><b>${b.id}</b> - ${b.name}</p>
+
+<p>${b.room} | ${b.checkin} to ${b.checkout}</p>
+
+<p>₹${b.total} | ${b.status}</p>
+
+<select id="status${b.id}">
+<option>Confirmed</option>
+<option>Cancelled</option>
+<option>Completed</option>
+</select>
+
+<button class="btn" onclick="updateStatus('${b.id}')">Update Status</button>
+
+</div>
+
+`;
+
+document.getElementById("status"+b.id).value=b.status;
+
+});
+
+}
+
+function updateStatus(id){
+
+let b=bookings.find(x=>x.id===id);
+
+b.status=document.getElementById("status"+id).value;
+
+save();
+
+alert("Booking status updated");
+
+adminView();
+
+}
+
+save();
+
+displayRooms();
+
+updateRoomOptions();
+
+</script>
+
+</body>
+</html>

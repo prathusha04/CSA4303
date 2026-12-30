@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>RAILVIBE - Railway Reservation</title>
+
+<style>
+
+*{
+box-sizing:border-box;
+}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#f2f3ff;
+color:#28234b;
+}
+
+header{
+background:linear-gradient(100deg,#30118c,#702bd1,#e84a9c);
+padding:20px 6%;
+color:white;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+header h1{
+font-size:30px;
+margin:0;
+letter-spacing:2px;
+}
+
+header p{
+margin:5px 0;
+}
+
+nav{
+background:#25105d;
+padding:12px;
+text-align:center;
+}
+
+nav button{
+border:none;
+background:transparent;
+color:white;
+padding:12px 18px;
+cursor:pointer;
+font-size:15px;
+border-radius:6px;
+}
+
+nav button:hover{
+background:#ed4d9e;
+}
+
+.hero{
+min-height:350px;
+background:
+linear-gradient(90deg,rgba(34,12,100,.85),rgba(123,39,180,.5)),
+url("https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1500&q=80");
+background-size:cover;
+background-position:center;
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+text-align:center;
+}
+
+.hero h2{
+font-size:45px;
+}
+
+.hero p{
+font-size:18px;
+}
+
+.container{
+max-width:1050px;
+margin:30px auto;
+background:white;
+padding:25px;
+border-radius:15px;
+box-shadow:0 5px 20px #ddd;
+}
+
+.page{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+.btn{
+background:linear-gradient(90deg,#6735d5,#e9479e);
+color:white;
+padding:12px 20px;
+border:none;
+border-radius:7px;
+cursor:pointer;
+margin-top:10px;
+}
+
+.btn:hover{
+opacity:.8;
+}
+
+input,select{
+width:100%;
+padding:13px;
+border:1px solid #ddd;
+border-radius:7px;
+margin:8px 0 15px;
+}
+
+label{
+font-weight:bold;
+color:#5d29a6;
+}
+
+.searchgrid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:15px;
+}
+
+.traincard{
+border:1px solid #ddd;
+border-left:7px solid #a33bd1;
+border-radius:10px;
+padding:20px;
+margin:15px 0;
+}
+
+.traincard h3{
+color:#7425bb;
+}
+
+.traincard button{
+background:#ed4d9e;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:15px;
+}
+
+.card{
+background:linear-gradient(120deg,#6735d5,#e9479e);
+color:white;
+padding:20px;
+border-radius:12px;
+text-align:center;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:15px;
+}
+
+th,td{
+padding:12px;
+border:1px solid #ddd;
+text-align:left;
+}
+
+th{
+background:#5520a8;
+color:white;
+}
+
+.seatgrid{
+display:grid;
+grid-template-columns:repeat(4,55px);
+gap:12px;
+margin:20px 0;
+}
+
+.seat{
+background:#b4edcf;
+border:none;
+padding:15px 5px;
+border-radius:6px;
+cursor:pointer;
+}
+
+.seat.selected{
+background:#e7479e;
+color:white;
+}
+
+.seat.booked{
+background:#999;
+color:white;
+cursor:not-allowed;
+}
+
+@media(max-width:650px){
+
+.searchgrid,.cards{
+grid-template-columns:1fr;
+}
+
+header{
+flex-direction:column;
+}
+
+.hero h2{
+font-size:30px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<div>
+<h1>🚆 RAILVIBE</h1>
+<p>Travel Beyond Boundaries</p>
+</div>
+
+<div>Smart Railway Reservation</div>
+
+</header>
+
+<nav>
+
+<button onclick="show('home')">Home</button>
+
+<button onclick="show('search')">Find Trains</button>
+
+<button onclick="show('bookings')">My Bookings</button>
+
+<button onclick="show('admin')">Admin</button>
+
+</nav>
+
+<!-- HOME PAGE -->
+
+<section id="home" class="page active">
+
+<div class="hero">
+
+<div>
+
+<h2>Every Journey Tells A Story!</h2>
+
+<p>Discover new destinations with RAILVIBE.</p>
+
+<button class="btn" onclick="show('search')">
+Explore Trains
+</button>
+
+</div>
+
+</div>
+
+<div class="container">
+
+<h2>Why Travel With RAILVIBE?</h2>
+
+<div class="cards">
+
+<div class="card">
+
+<h1>🎫</h1>
+
+<h3>Easy Booking</h3>
+
+<p>Book train tickets easily.</p>
+
+</div>
+
+<div class="card">
+
+<h1>🚄</h1>
+
+<h3>Comfortable Travel</h3>
+
+<p>Enjoy your railway journey.</p>
+
+</div>
+
+<div class="card">
+
+<h1>🌍</h1>
+
+<h3>Explore India</h3>
+
+<p>Travel to beautiful destinations.</p>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- SEARCH PAGE -->
+
+<section id="search" class="page">
+
+<div class="container">
+
+<h2>🔍 Search Available Trains</h2>
+
+<div class="searchgrid">
+
+<div>
+
+<label>From Station</label>
+
+<select id="from">
+
+<option value="">Select Station</option>
+
+<option>Chennai</option>
+
+<option>Bangalore</option>
+
+<option>Hyderabad</option>
+
+<option>Mumbai</option>
+
+<option>Delhi</option>
+
+</select>
+
+</div>
+
+<div>
+
+<label>To Station</label>
+
+<select id="to">
+
+<option value="">Select Station</option>
+
+<option>Chennai</option>
+
+<option>Bangalore</option>
+
+<option>Hyderabad</option>
+
+<option>Mumbai</option>
+
+<option>Delhi</option>
+
+</select>
+
+</div>
+
+<div>
+
+<label>Journey Date</label>
+
+<input type="date" id="date">
+
+</div>
+
+<div>
+
+<label>Travel Class</label>
+
+<select id="travelClass">
+
+<option>Sleeper</option>
+
+<option>AC 3 Tier</option>
+
+<option>AC 2 Tier</option>
+
+<option>First Class</option>
+
+</select>
+
+</div>
+
+</div>
+
+<button class="btn" onclick="searchTrains()">
+Search Trains
+</button>
+
+<div id="trainResults"></div>
+
+</div>
+
+</section>
+
+<!-- BOOKING PAGE -->
+
+<section id="booking" class="page">
+
+<div class="container">
+
+<h2>🎫 Reserve Your Train Ticket</h2>
+
+<div id="trainDetails"></div>
+
+<h3>Select Seats</h3>
+
+<div class="seatgrid" id="seatLayout"></div>
+
+<p>🟢 Available | 🩷 Selected | ⚫ Booked</p>
+
+<label>Passenger Name</label>
+
+<input id="passenger" placeholder="Enter passenger name">
+
+<label>Age</label>
+
+<input id="age" type="number" min="1" max="120">
+
+<label>Gender</label>
+
+<select id="gender">
+
+<option>Male</option>
+
+<option>Female</option>
+
+<option>Other</option>
+
+</select>
+
+<label>Mobile Number</label>
+
+<input id="phone" placeholder="Enter 10 digit mobile number">
+
+<button class="btn" onclick="confirmBooking()">
+Confirm Ticket
+</button>
+
+</div>
+
+</section>
+
+<!-- MY BOOKINGS -->
+
+<section id="bookings" class="page">
+
+<div class="container">
+
+<h2>📋 My Railway Bookings</h2>
+
+<input id="searchPhone" placeholder="Enter registered mobile number">
+
+<button class="btn" onclick="viewBookings()">
+Search My Tickets
+</button>
+
+<div id="bookingList"></div>
+
+</div>
+
+</section>
+
+<!-- ADMIN -->
+
+<section id="admin" class="page">
+
+<div class="container">
+
+<h2>⚙️ Railway Admin Dashboard</h2>
+
+<p>Demo Password: rail123</p>
+
+<input id="adminPassword" type="password" placeholder="Enter Admin Password">
+
+<button class="btn" onclick="adminLogin()">Login</button>
+
+<div id="adminArea" style="display:none">
+
+<div class="cards">
+
+<div class="card">
+
+<h3>Total Trains</h3>
+
+<h2 id="totalTrains">0</h2>
+
+</div>
+
+<div class="card">
+
+<h3>Total Bookings</h3>
+
+<h2 id="totalBookings">0</h2>
+
+</div>
+
+<div class="card">
+
+<h3>Total Revenue</h3>
+
+<h2 id="revenue">₹0</h2>
+
+</div>
+
+</div>
+
+<h3>Add New Train</h3>
+
+<input id="newName" placeholder="Train Name">
+
+<input id="newFrom" placeholder="Source">
+
+<input id="newTo" placeholder="Destination">
+
+<input id="newTime" placeholder="Departure Time">
+
+<input id="newPrice" type="number" placeholder="Ticket Fare">
+
+<button class="btn" onclick="addTrain()">Add Train</button>
+
+<h3>Booking Details</h3>
+
+<div id="adminRecords"></div>
+
+</div>
+
+</div>
+
+</section>
+
+<script>
+
+let trains=JSON.parse(localStorage.getItem("railTrains"))||[
+
+{id:101,name:"Chennai Express",from:"Chennai",to:"Mumbai",time:"06:30 AM",price:850},
+
+{id:102,name:"Bangalore Superfast",from:"Bangalore",to:"Delhi",time:"09:00 PM",price:1200},
+
+{id:103,name:"Southern Express",from:"Chennai",to:"Hyderabad",time:"07:00 AM",price:650},
+
+{id:104,name:"Royal Deccan",from:"Hyderabad",to:"Mumbai",time:"08:30 PM",price:750},
+
+{id:105,name:"Capital Express",from:"Delhi",to:"Mumbai",time:"05:00 PM",price:1100}
+
+];
+
+let bookings=JSON.parse(localStorage.getItem("railBookings"))||[];
+
+let selectedTrain=null;
+
+let selectedSeats=[];
+
+let journeyDate="";
+
+function save(){
+
+localStorage.setItem("railTrains",JSON.stringify(trains));
+
+localStorage.setItem("railBookings",JSON.stringify(bookings));
+
+}
+
+function show(id){
+
+document.querySelectorAll(".page").forEach(p=>{
+p.classList.remove("active");
+});
+
+document.getElementById(id).classList.add("active");
+
+}
+
+function searchTrains(){
+
+let f=from.value;
+
+let t=to.value;
+
+let d=date.value;
+
+if(!f||!t||!d){
+
+alert("Please select all details");
+
+return;
+
+}
+
+if(f===t){
+
+alert("Source and destination cannot be same");
+
+return;
+
+}
+
+if(d<new Date().toISOString().split("T")[0]){
+
+alert("Select a future date");
+
+return;
+
+}
+
+journeyDate=d;
+
+let result=trains.filter(x=>x.from===f&&x.to===t);
+
+let box=document.getElementById("trainResults");
+
+box.innerHTML="";
+
+if(result.length===0){
+
+box.innerHTML="<p>No trains available for this route.</p>";
+
+return;
+
+}
+
+result.forEach(train=>{
+
+box.innerHTML+=`
+
+<div class="traincard">
+
+<h3>🚆 ${train.name}</h3>
+
+<p>${train.from} → ${train.to}</p>
+
+<p>Departure: ${train.time}</p>
+
+<p>Fare: ₹${train.price}</p>
+
+<button class="btn" onclick="selectTrain(${train.id})">
+Book Now
+</button>
+
+</div>
+
+`;
+
+});
+
+}
+
+function selectTrain(id){
+
+selectedTrain=trains.find(t=>t.id===id);
+
+selectedSeats=[];
+
+show("booking");
+
+document.getElementById("trainDetails").innerHTML=`
+
+<h3>${selectedTrain.name}</h3>
+
+<p>${selectedTrain.from} → ${selectedTrain.to}</p>
+
+<p>Date: ${journeyDate}</p>
+
+<p>Fare per seat: ₹${selectedTrain.price}</p>
+
+`;
+
+displaySeats();
+
+}
+
+function displaySeats(){
+
+let box=document.getElementById("seatLayout");
+
+box.innerHTML="";
+
+for(let i=1;i<=20;i++){
+
+let booked=bookings.some(b=>
+b.trainId===selectedTrain.id&&
+b.date===journeyDate&&
+b.seats.includes(i)&&
+b.status==="Confirmed"
+);
+
+box.innerHTML+=`
+
+<button class="seat ${booked?"booked":""}"
+${booked?"disabled":""}
+onclick="selectSeat(${i},this)">
+
+${i}
+
+</button>
+
+`;
+
+}
+
+}
+
+function selectSeat(n,button){
+
+if(selectedSeats.includes(n)){
+
+selectedSeats=selectedSeats.filter(x=>x!==n);
+
+button.classList.remove("selected");
+
+}else{
+
+selectedSeats.push(n);
+
+button.classList.add("selected");
+
+}
+
+}
+
+function confirmBooking(){
+
+let name=passenger.value.trim();
+
+let a=Number(age.value);
+
+let p=phone.value.trim();
+
+if(!name||a<1||a>120||!/^\d{10}$/.test(p)){
+
+alert("Enter valid passenger details");
+
+return;
+
+}
+
+if(selectedSeats.length===0){
+
+alert("Select at least one seat");
+
+return;
+
+}
+
+let booking={
+
+pnr:"RV"+Date.now(),
+
+trainId:selectedTrain.id,
+
+train:selectedTrain.name,
+
+from:selectedTrain.from,
+
+to:selectedTrain.to,
+
+date:journeyDate,
+
+name:name,
+
+age:a,
+
+gender:gender.value,
+
+phone:p,
+
+seats:[...selectedSeats],
+
+total:selectedTrain.price*selectedSeats.length,
+
+status:"Confirmed"
+
+};
+
+bookings.push(booking);
+
+save();
+
+alert("Ticket booked successfully!\nPNR: "+booking.pnr);
+
+show("bookings");
+
+document.getElementById("searchPhone").value=p;
+
+viewBookings();
+
+}
+
+function viewBookings(){
+
+let p=searchPhone.value.trim();
+
+let box=document.getElementById("bookingList");
+
+box.innerHTML="";
+
+let list=bookings.filter(b=>b.phone===p);
+
+if(list.length===0){
+
+box.innerHTML="<p>No bookings found.</p>";
+
+return;
+
+}
+
+list.forEach(b=>{
+
+box.innerHTML+=`
+
+<div class="traincard">
+
+<h3>🚆 ${b.train}</h3>
+
+<p>PNR: ${b.pnr}</p>
+
+<p>Passenger: ${b.name}</p>
+
+<p>Route: ${b.from} → ${b.to}</p>
+
+<p>Journey Date: ${b.date}</p>
+
+<p>Seats: ${b.seats.join(", ")}</p>
+
+<p>Total: ₹${b.total}</p>
+
+<p>Status: ${b.status}</p>
+
+${b.status==="Confirmed"?
+
+`<button class="btn" onclick="cancelTicket('${b.pnr}')">Cancel Ticket</button>`:""}
+
+</div>
+
+`;
+
+});
+
+}
+
+function cancelTicket(pnr){
+
+if(!confirm("Are you sure you want to cancel?"))return;
+
+let b=bookings.find(x=>x.pnr===pnr);
+
+b.status="Cancelled";
+
+save();
+
+alert("Ticket cancelled successfully");
+
+viewBookings();
+
+}
+
+function adminLogin(){
+
+if(adminPassword.value!=="rail123"){
+
+alert("Invalid Password");
+
+return;
+
+}
+
+adminArea.style.display="block";
+
+adminView();
+
+}
+
+function addTrain(){
+
+let n=newName.value.trim();
+
+let f=newFrom.value.trim();
+
+let t=newTo.value.trim();
+
+let time=newTime.value.trim();
+
+let price=Number(newPrice.value);
+
+if(!n||!f||!t||!time||price<=0||f===t){
+
+alert("Enter valid train details");
+
+return;
+
+}
+
+trains.push({
+
+id:Date.now(),
+
+name:n,
+
+from:f,
+
+to:t,
+
+time:time,
+
+price:price
+
+});
+
+save();
+
+alert("New train added successfully");
+
+adminView();
+
+}
+
+function adminView(){
+
+totalTrains.innerText=trains.length;
+
+totalBookings.innerText=bookings.length;
+
+revenue.innerText="₹"+bookings
+.filter(b=>b.status==="Confirmed")
+.reduce((s,b)=>s+b.total,0);
+
+let box=document.getElementById("adminRecords");
+
+box.innerHTML="";
+
+bookings.forEach(b=>{
+
+box.innerHTML+=`
+
+<div class="traincard">
+
+<h3>${b.name}</h3>
+
+<p>${b.train}</p>
+
+<p>${b.from} → ${b.to}</p>
+
+<p>PNR: ${b.pnr}</p>
+
+<p>Amount: ₹${b.total}</p>
+
+<p>Status: ${b.status}</p>
+
+</div>
+
+`;
+
+});
+
+}
+
+save();
+
+</script>
+
+</body>
+</html>
